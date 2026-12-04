@@ -79,8 +79,8 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 .foot{padding:28px max(5vw,16px);font-size:13px;color:var(--mut)}
 /* present mode */
 body.present .top .nav{display:none}
-body.present main{height:calc(100vh - 60px);overflow-y:auto;scroll-snap-type:y proximity}
-body.present .band{min-height:calc(100vh - 60px);scroll-snap-align:start;display:flex;align-items:center;border:0}
+body.present main{height:calc(100vh - 60px);overflow-y:auto;scroll-snap-type:none}
+body.present .band{min-height:calc(100vh - 60px);display:flex;align-items:center;border:0}
 body.present .band>.wrap{width:100%}
 body.present .rd{display:none}
 #pg{display:none;font-size:14px;color:#cfe3dd;white-space:nowrap}body.present #pg{display:block;margin-left:auto}
@@ -339,7 +339,7 @@ let ib='ac';const ibHost=document.createElement('div');$('#ibv').appendChild(ibH
 const ibFit=()=>{const w=$('#ibv').clientWidth,k=Math.min(1,w/816);ibHost.style.transform=`scale(${k})`;$('#ibv').style.height=(ibHost.scrollHeight*k)+'px'};
 const drawIB=()=>{$('#ibt').innerHTML=[['ac','AC National Landing · actual project'],['elb','Element · best choice'],['ela','Element · alternate choice']].map(([k,n])=>`<button class="chip${ib==k?' on':''}" data-b="${k}">${n}</button>`).join('');
 ibRoot.innerHTML=IB[ib];document.querySelectorAll('#ibt .chip').forEach(b=>b.onclick=()=>{ib=b.dataset.b;drawIB()});requestAnimationFrame(ibFit)};
-drawIB();addEventListener('resize',ibFit);
+drawIB();new ResizeObserver(ibFit).observe($('#ibv'));new ResizeObserver(ibFit).observe(ibHost);
 document.querySelectorAll('a[data-ib]').forEach(a=>a.onclick=()=>{ib=sc=='alt'?'ela':'elb';drawIB()});
 
 // Element vendor enrollment
@@ -361,7 +361,7 @@ $('#eabars').innerHTML=EA.map(e=>`<div class="card"><h3>${e[0]}</h3><p class="mu
 $('#eleg').innerHTML=Object.entries(COL).map(([k,c])=>`<span style="--x:${c}">${k}</span>`).join('');
 // nav + present
 let cur=0;const links=[...document.querySelectorAll('#nav a')];
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.dataset.id==e.target.id));const a=links.find(a=>a.dataset.id==e.target.id);a&&a.scrollIntoView({block:'nearest',inline:'nearest'});cur=secs.indexOf(e.target);$('#pg').textContent=(cur+1)+' / '+secs.length}}),{rootMargin:'-45% 0px -50% 0px'});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.dataset.id==e.target.id));const a=links.find(a=>a.dataset.id==e.target.id);if(a){const n=$('#nav');if(n.scrollWidth>n.clientWidth)n.scrollTo({left:a.offsetLeft-(n.clientWidth-a.offsetWidth)/2,behavior:'smooth'})}cur=secs.indexOf(e.target);$('#pg').textContent=(cur+1)+' / '+secs.length}}),{rootMargin:'-45% 0px -50% 0px'});
 secs.forEach(s=>io.observe(s));
 const go=i=>{cur=Math.max(0,Math.min(secs.length-1,i));secs[cur].scrollIntoView({behavior:'smooth',block:'start'})};
 const setMode=p=>{document.body.classList.toggle('present',p);$('#mode').textContent=p?'Read':'Present';$('#prev').hidden=$('#next').hidden=!p;if(p)go(cur)};
